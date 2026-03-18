@@ -3,92 +3,175 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ผลการส่ง SAR โรงเรียนวีรวัฒน์โยธิน</title>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <title>รายงานการส่ง SAR ครู โรงเรียนวีรวัฒน์โยธิน ปีการศึกษา 2568</title>
+    
+    <!-- นำเข้าฟอนต์ Sarabun เพื่อความเป็นทางการ -->
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- นำเข้าไลบรารีที่จำเป็น -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
     
     <style>
+        :root {
+            --primary-color: #1a4b84; /* สีน้ำเงินทางการ */
+            --secondary-color: #f39c12; 
+        }
+
         body {
             font-family: 'Sarabun', sans-serif;
-            background-color: #f4f7f6;
+            /* พื้นหลังไล่สีแบบเรียบหรูทางการ */
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            background-attachment: fixed;
             margin: 0;
-            padding: 20px;
+            padding: 40px 20px;
             display: flex;
-            flex-direction: column;
+            justify-content: center;
             align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
         }
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
-            background: white;
-            padding: 20px 40px;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+
+        .dashboard-container {
+            /* เอฟเฟกต์ Glassmorphism ดูกระจกใสมีมิติ */
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
             width: 100%;
-            max-width: 800px;
+            max-width: 900px;
+            padding: 40px;
+            box-sizing: border-box;
+            border: 1px solid rgba(255, 255, 255, 0.5);
         }
-        .header img {
-            width: 120px;
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        .header-section img {
+            width: 110px;
+            height: auto;
             margin-bottom: 15px;
+            filter: drop-shadow(0px 4px 4px rgba(0,0,0,0.1));
         }
-        .header h1 {
-            font-size: 24px;
-            color: #333;
-            margin: 0 0 10px 0;
+
+        .header-section h1 {
+            font-size: 26px;
+            color: var(--primary-color);
+            margin: 0 0 8px 0;
+            font-weight: 700;
         }
-        .header h2 {
-            font-size: 18px;
+
+        .header-section h2 {
+            font-size: 20px;
+            color: #444;
+            margin: 0 0 5px 0;
+            font-weight: 500;
+        }
+
+        .header-section h3 {
+            font-size: 16px;
             color: #666;
             margin: 0;
+            font-weight: 400;
         }
-        .chart-container {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            width: 100%;
-            max-width: 800px;
+
+        .chart-wrapper {
             position: relative;
+            /* กำหนดความสูงขั้นต่ำเพื่อให้กราฟแนวนอนแสดงได้ครบทุกกลุ่มสาระไม่อึดอัด */
+            height: 500px; 
+            width: 100%;
         }
+
         #loading {
-            text-align: center;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
             font-size: 18px;
-            color: #007bff;
-            padding: 40px;
+            color: var(--primary-color);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* อนิเมชั่นโหลดข้อมูล */
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(26, 75, 132, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 14px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            .dashboard-container { padding: 20px; }
+            .header-section h1 { font-size: 20px; }
+            .header-section h2 { font-size: 16px; }
+            .chart-wrapper { height: 600px; } /* เพิ่มความสูงในมือถือให้กราฟยืดออก */
         }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <img src="https://www.weerawat.ac.th/web/images/pic2561/logo%20wt.png" alt="โลโก้ โรงเรียนวีรวัฒน์โยธิน">
-        <h1>ผลการส่ง SAR รายกลุ่มสาระ ปีการศึกษา 2568</h1>
-        <h2>โรงเรียนวีรวัฒน์โยธิน จ.สุรินทร์</h2>
-    </div>
+    <div class="dashboard-container">
+        <div class="header-section">
+            <img src="https://www.weerawat.ac.th/web/images/pic2561/logo%20wt.png" alt="โลโก้ โรงเรียนวีรวัฒน์โยธิน">
+            <h1>รายงานสรุปผลการจัดทำรายงานการประเมินตนเองของครู (SAR)</h1>
+            <h2>จำแนกตามกลุ่มสาระการเรียนรู้ ประจำปีการศึกษา 2568</h2>
+            <h3>โรงเรียนวีรวัฒน์โยธิน จังหวัดสุรินทร์</h3>
+        </div>
 
-    <div class="chart-container">
-        <div id="loading">กำลังโหลดข้อมูลแบบ Realtime...</div>
-        <canvas id="sarChart" style="display: none;"></canvas>
+        <div class="chart-wrapper">
+            <div id="loading">
+                <div class="spinner"></div>
+                กำลังเชื่อมต่อและประมวลผลข้อมูล...
+            </div>
+            <canvas id="sarChart" style="display: none;"></canvas>
+        </div>
+
+        <div class="footer">
+            ข้อมูลอัปเดตอัตโนมัติจากฐานข้อมูล Google Sheets (Realtime)
+        </div>
     </div>
 
     <script>
-        // เปลี่ยนลิงก์ pubhtml ให้เป็น pub?output=csv เพื่อให้โค้ดดึงข้อมูลมาวาดกราฟได้
+        // ลิงก์ดึงข้อมูล CSV จาก Google Sheets
         const csvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS_XydMZNsdibchZb5HFOIOkr61EE7j_Zp66pLbpAXd2DBSsG-Wm6svEH-y8VBNiNznjHU9X_kBSUZ7/pub?gid=1391535120&single=true&output=csv";
+
+        // ลงทะเบียน Plugin สำหรับแสดงตัวเลขปลายกราฟ
+        Chart.register(ChartDataLabels);
 
         Papa.parse(csvUrl, {
             download: true,
-            header: true, // กำหนดให้แถวแรกเป็นชื่อคอลัมน์
+            header: true,
             complete: function(results) {
                 const data = results.data;
                 
-                // ตรวจสอบว่ามีข้อมูลหรือไม่
                 if(data.length === 0) {
-                    document.getElementById('loading').innerText = "ไม่พบข้อมูลในตาราง";
+                    document.getElementById('loading').innerHTML = "ไม่พบข้อมูลในระบบ";
                     return;
                 }
 
-                // ดึงชื่อคอลัมน์ออกมา (สมมติว่าคอลัมน์แรกคือ "ชื่อกลุ่มสาระ" และคอลัมน์ที่สองคือ "จำนวน/ร้อยละ")
+                // ดึง Key ของคอลัมน์แรก (ชื่อกลุ่มสาระ) และคอลัมน์สอง (ข้อมูลตัวเลข)
                 const keys = Object.keys(data[0]);
                 const labelKey = keys[0]; 
                 const valueKey = keys[1]; 
@@ -97,76 +180,123 @@
                 const values = [];
 
                 data.forEach(row => {
-                    if(row[labelKey]) { // ข้ามบรรทัดที่ว่าง
-                        labels.push(row[labelKey]);
-                        // แปลงตัวเลข หากมีเครื่องหมาย % ให้ตัดออก หรือถ้าเป็นข้อความว่างให้เป็น 0
-                        let val = String(row[valueKey]).replace(/,/g, '').replace(/%/g, '');
-                        values.push(parseFloat(val) || 0);
+                    // ตรวจสอบว่าคอลัมน์ชื่อกลุ่มสาระมีข้อมูล ไม่ใช่บรรทัดว่าง
+                    if(row[labelKey] && row[labelKey].trim() !== '') { 
+                        labels.push(row[labelKey].trim());
+                        
+                        // ทำความสะอาดตัวเลข (ลบ , หรือ % ออกก่อนแปลงเป็นตัวเลข)
+                        let valStr = String(row[valueKey] || '0').replace(/,/g, '').replace(/%/g, '');
+                        let parsedVal = parseFloat(valStr);
+                        values.push(isNaN(parsedVal) ? 0 : parsedVal);
                     }
                 });
 
-                // ซ่อนข้อความโหลดข้อมูล และแสดง Canvas
                 document.getElementById('loading').style.display = 'none';
-                document.getElementById('sarChart').style.display = 'block';
+                const canvas = document.getElementById('sarChart');
+                canvas.style.display = 'block';
 
-                // วาดกราฟด้วย Chart.js
-                const ctx = document.getElementById('sarChart').getContext('2d');
-                new Chart(ctx, {
-                    type: 'bar', // เปลี่ยนเป็น 'pie', 'line', หรือ 'doughnut' ได้ตามต้องการ
+                const ctx = canvas.getContext('2d');
+
+                // สร้างชุดสีแบบพรีเมียม (ไล่โทนสีฟ้า-น้ำเงิน-ม่วง)
+                const backgroundColors = [
+                    'rgba(54, 162, 235, 0.8)',
+                    'rgba(75, 192, 192, 0.8)',
+                    'rgba(153, 102, 255, 0.8)',
+                    'rgba(255, 159, 64, 0.8)',
+                    'rgba(255, 99, 132, 0.8)',
+                    'rgba(255, 205, 86, 0.8)',
+                    'rgba(46, 204, 113, 0.8)',
+                    'rgba(52, 73, 94, 0.8)',
+                    'rgba(26, 188, 156, 0.8)',
+                    'rgba(230, 126, 34, 0.8)'
+                ];
+
+                if (chartInstance) {
+                    chartInstance.destroy();
+                }
+
+                window.chartInstance = new Chart(ctx, {
+                    type: 'bar',
                     data: {
                         labels: labels,
                         datasets: [{
-                            label: 'ผลการส่ง SAR',
+                            label: 'จำนวน/ร้อยละ',
                             data: values,
-                            backgroundColor: [
-                                'rgba(54, 162, 235, 0.7)',
-                                'rgba(255, 99, 132, 0.7)',
-                                'rgba(255, 206, 86, 0.7)',
-                                'rgba(75, 192, 192, 0.7)',
-                                'rgba(153, 102, 255, 0.7)',
-                                'rgba(255, 159, 64, 0.7)',
-                                'rgba(46, 204, 113, 0.7)',
-                                'rgba(142, 68, 173, 0.7)'
-                            ],
-                            borderColor: [
-                                'rgba(54, 162, 235, 1)',
-                                'rgba(255, 99, 132, 1)',
-                                'rgba(255, 206, 86, 1)',
-                                'rgba(75, 192, 192, 1)',
-                                'rgba(153, 102, 255, 1)',
-                                'rgba(255, 159, 64, 1)',
-                                'rgba(46, 204, 113, 1)',
-                                'rgba(142, 68, 173, 1)'
-                            ],
-                            borderWidth: 1
+                            backgroundColor: backgroundColors,
+                            borderRadius: 6, // ทำให้มุมกราฟแท่งโค้งมนดูทันสมัย
+                            borderWidth: 0,
+                            barPercentage: 0.7
                         }]
                     },
                     options: {
                         responsive: true,
+                        maintainAspectRatio: false, // ปล่อยให้ความสูงขยายตาม Container ที่ตั้งไว้
+                        indexAxis: 'y', // **เปลี่ยนเป็นกราฟแนวนอน เพื่อให้อ่านชื่อกลุ่มสาระได้ครบ**
+                        layout: {
+                            padding: {
+                                right: 60 // เผื่อพื้นที่ด้านขวาไว้แสดงตัวเลขปลายกราฟ
+                            }
+                        },
                         plugins: {
                             legend: {
-                                display: false // ปิดกล่องข้อความอธิบาย ถ้าไม่ต้องการ
+                                display: false // ซ่อน Legend เนื่องจากมี Label แกน Y ชัดเจนแล้ว
                             },
                             tooltip: {
+                                titleFont: { family: 'Sarabun', size: 16 },
+                                bodyFont: { family: 'Sarabun', size: 14 },
+                                padding: 12,
+                                displayColors: false,
                                 callbacks: {
                                     label: function(context) {
-                                        return ' จำนวน/ร้อยละ: ' + context.parsed.y;
+                                        return 'ข้อมูลส่ง SAR : ' + context.parsed.x;
                                     }
+                                }
+                            },
+                            // ตั้งค่าการแสดงตัวเลขปลายกราฟ
+                            datalabels: {
+                                color: '#333',
+                                anchor: 'end',
+                                align: 'end',
+                                font: {
+                                    family: 'Sarabun',
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                formatter: function(value) {
+                                    return value; 
                                 }
                             }
                         },
                         scales: {
+                            x: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0,0,0,0.05)'
+                                },
+                                ticks: {
+                                    font: { family: 'Sarabun', size: 14 }
+                                }
+                            },
                             y: {
-                                beginAtZero: true
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    font: { family: 'Sarabun', size: 15, weight: '500' },
+                                    color: '#333'
+                                }
                             }
                         }
                     }
                 });
             },
             error: function(error) {
-                document.getElementById('loading').innerText = "เกิดข้อผิดพลาดในการโหลดข้อมูล: " + error.message;
+                document.getElementById('loading').innerHTML = "เกิดข้อผิดพลาดในการดึงข้อมูล กรุณาตรวจสอบลิงก์อีกครั้ง";
             }
         });
+
+        // ประกาศตัวแปรเก็บ instance ของกราฟเพื่อป้องกันการซ้อนทับเมื่อโหลดใหม่
+        var chartInstance;
     </script>
 </body>
 </html>
