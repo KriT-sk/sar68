@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ผลการส่ง SAR โรงเรียนวีรวัฒน์โยธิน</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 800px;
+        }
+        .header img {
+            width: 120px;
+            margin-bottom: 15px;
+        }
+        .header h1 {
+            font-size: 24px;
+            color: #333;
+            margin: 0 0 10px 0;
+        }
+        .header h2 {
+            font-size: 18px;
+            color: #666;
+            margin: 0;
+        }
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+        }
+        #loading {
+            text-align: center;
+            font-size: 18px;
+            color: #007bff;
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <img src="https://www.weerawat.ac.th/web/images/pic2561/logo%20wt.png" alt="โลโก้ โรงเรียนวีรวัฒน์โยธิน">
+        <h1>ผลการส่ง SAR รายกลุ่มสาระ ปีการศึกษา 2568</h1>
+        <h2>โรงเรียนวีรวัฒน์โยธิน จ.สุรินทร์</h2>
+    </div>
+
+    <div class="chart-container">
+        <div id="loading">กำลังโหลดข้อมูลแบบ Realtime...</div>
+        <canvas id="sarChart" style="display: none;"></canvas>
+    </div>
+
+    <script>
+        // เปลี่ยนลิงก์ pubhtml ให้เป็น pub?output=csv เพื่อให้โค้ดดึงข้อมูลมาวาดกราฟได้
+        const csvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS_XydMZNsdibchZb5HFOIOkr61EE7j_Zp66pLbpAXd2DBSsG-Wm6svEH-y8VBNiNznjHU9X_kBSUZ7/pub?gid=1391535120&single=true&output=csv";
+
+        Papa.parse(csvUrl, {
+            download: true,
+            header: true, // กำหนดให้แถวแรกเป็นชื่อคอลัมน์
+            complete: function(results) {
+                const data = results.data;
+                
+                // ตรวจสอบว่ามีข้อมูลหรือไม่
+                if(data.length === 0) {
+                    document.getElementById('loading').innerText = "ไม่พบข้อมูลในตาราง";
+                    return;
+                }
+
+                // ดึงชื่อคอลัมน์ออกมา (สมมติว่าคอลัมน์แรกคือ "ชื่อกลุ่มสาระ" และคอลัมน์ที่สองคือ "จำนวน/ร้อยละ")
+                const keys = Object.keys(data[0]);
+                const labelKey = keys[0]; 
+                const valueKey = keys[1]; 
+
+                const labels = [];
+                const values = [];
+
+                data.forEach(row => {
+                    if(row[labelKey]) { // ข้ามบรรทัดที่ว่าง
+                        labels.push(row[labelKey]);
+                        // แปลงตัวเลข หากมีเครื่องหมาย % ให้ตัดออก หรือถ้าเป็นข้อความว่างให้เป็น 0
+                        let val = String(row[valueKey]).replace(/,/g, '').replace(/%/g, '');
+                        values.push(parseFloat(val) || 0);
+                    }
+                });
+
+                // ซ่อนข้อความโหลดข้อมูล และแสดง Canvas
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('sarChart').style.display = 'block';
+
+                // วาดกราฟด้วย Chart.js
+                const ctx = document.getElementById('sarChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar', // เปลี่ยนเป็น 'pie', 'line', หรือ 'doughnut' ได้ตามต้องการ
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'ผลการส่ง SAR',
+                            data: values,
+                            backgroundColor: [
+                                'rgba(54, 162, 235, 0.7)',
+                                'rgba(255, 99, 132, 0.7)',
+                                'rgba(255, 206, 86, 0.7)',
+                                'rgba(75, 192, 192, 0.7)',
+                                'rgba(153, 102, 255, 0.7)',
+                                'rgba(255, 159, 64, 0.7)',
+                                'rgba(46, 204, 113, 0.7)',
+                                'rgba(142, 68, 173, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(54, 162, 235, 1)',
+                                'rgba(255, 99, 132, 1)',
+                                'rgba(255, 206, 86, 1)',
+                                'rgba(75, 192, 192, 1)',
+                                'rgba(153, 102, 255, 1)',
+                                'rgba(255, 159, 64, 1)',
+                                'rgba(46, 204, 113, 1)',
+                                'rgba(142, 68, 173, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false // ปิดกล่องข้อความอธิบาย ถ้าไม่ต้องการ
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return ' จำนวน/ร้อยละ: ' + context.parsed.y;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            },
+            error: function(error) {
+                document.getElementById('loading').innerText = "เกิดข้อผิดพลาดในการโหลดข้อมูล: " + error.message;
+            }
+        });
+    </script>
+</body>
+</html>
